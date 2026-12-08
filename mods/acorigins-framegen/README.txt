@@ -1,5 +1,5 @@
-Frame Generation for Assassin's Creed Origins
-=============================================
+DLSS Frame Generation for Assassin's Creed Origins
+==================================================
 
 Adds NVIDIA DLSS Frame Generation to Assassin's Creed Origins (DirectX 11). It is a build of OptiScaler with
 changes for this game:
@@ -84,7 +84,7 @@ CREDITS AND LICENCES
 --------------------
 
   * OptiScaler by the OptiScaler team - GPL-3.0. winmm.dll is built from
-    https://github.com/adnan-altaee/OptiScaler (see SOURCE.txt for the exact commit).
+    https://github.com/CatPost3r/OptiScaler (see SOURCE.txt for the exact commit).
   * ReShade add-on API headers by crosire - BSD-3-Clause.
   * DirectX 12 Agility SDK runtime (OptiScaler\D3D12_OptiScaler) by Microsoft - see Licenses.
   * NVIDIA DLSS Frame Generation and Streamline are NVIDIA's and are downloaded from NVIDIA directly.
