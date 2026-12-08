@@ -4,8 +4,8 @@
 #       -BuildDir x64\Release\a -OutDir package
 #
 # Result: <OutDir>\ACOrigins-FrameGen\ with everything that goes into the game folder, plus a .zip of it.
-# Only what DLSS Frame Generation needs is included; NVIDIA's Streamline files are fetched by the user with
-# OptiScaler\Streamlined_fetcher_windows.bat (they are not ours to redistribute).
+# Only what DLSS Frame Generation needs is included; NVIDIA's Streamline files are downloaded by the user
+# from NVIDIA's Streamline releases into OptiScaler\streamline (they are not ours to redistribute).
 
 param(
     [Parameter(Mandatory = $true)][string]$BuildDir,
@@ -40,8 +40,8 @@ Get-ChildItem (Join-Path $BuildDir 'OptiScaler\D3D12_OptiScaler') -Filter *.dll 
     Copy-Required $_.FullName (Join-Path $Pkg ('OptiScaler\D3D12_OptiScaler\' + $_.Name))
 }
 
-# Downloads NVIDIA Streamline (sl.*.dll and nvngx_dlssg.dll) into OptiScaler\streamline
-Copy-Required (Join-Path $Repo 'Streamlined_fetcher_windows.bat') (Join-Path $Pkg 'OptiScaler\Streamlined_fetcher_windows.bat')
+# Where NVIDIA Streamline (sl.*.dll and nvngx_dlssg.dll) goes, and where to get it
+Copy-Required (Join-Path $Here 'streamline-readme.txt') (Join-Path $Pkg 'OptiScaler\streamline\README.txt')
 
 # Optional MFG Unlocker plugin goes here
 Copy-Required (Join-Path $Here 'plugins-readme.txt') (Join-Path $Pkg 'OptiScaler\plugins\README.txt')

@@ -33,10 +33,13 @@ INSTALLING
          OptiScaler.ini
          OptiScaler\  (folder)
 
-  3. Run OptiScaler\Streamlined_fetcher_windows.bat and press 1. It downloads the latest NVIDIA Streamline
-     release, including DLSS Frame Generation (nvngx_dlssg.dll), from NVIDIA's official GitHub page into
-     OptiScaler\streamline. (Already have OptiScaler's streamline folder from another install? Copy it
-     instead.)
+  3. Add NVIDIA's Streamline files, which include DLSS Frame Generation (nvngx_dlssg.dll). They are
+     NVIDIA's, so they are not in this archive:
+       a. Download streamline-sdk-v2.14.16.zip (about 276 MB), the version this mod was tested with:
+          https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16
+       b. In that zip, open bin\x64 and copy the .dll files in it (not its subfolders) into
+          OptiScaler\streamline.
+     (Already have OptiScaler's streamline folder from another install? Copy it instead.)
   4. Start the game. Frame generation is on as soon as DLSS is running.
 
 Optional mods that work alongside: RenoDX, Origins GFX, and the MFG Unlocker plugin for 3x/4x on RTX 40
