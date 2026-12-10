@@ -10,7 +10,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$BuildDir,
     [Parameter(Mandatory = $true)][string]$OutDir,
-    [string]$Version = '0.1'
+    [string]$Version = '0.2'
 )
 
 $ErrorActionPreference = 'Stop'

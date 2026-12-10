@@ -13,6 +13,13 @@ changes for this game:
 Frame generation takes its input from DLSS upscaling, so the DLSS mod below is required.
 
 
+WHAT'S NEW IN 0.2
+-----------------
+
+  * Fixed a crash to desktop when the game switches to HDR while frame generation runs, for example when
+    pressing A or Enter on the title screen with HDR saved in your settings.
+
+
 WHAT YOU NEED
 -------------
 
