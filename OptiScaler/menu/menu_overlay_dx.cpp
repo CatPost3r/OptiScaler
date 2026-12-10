@@ -1,4 +1,6 @@
 #include "pch.h"
+
+#include <atomic>
 #include "menu_overlay_base.h"
 #include "menu_overlay_dx.h"
 
@@ -50,6 +52,7 @@ static IUnknown* currentSCCommandQueue = nullptr;
 
 // status
 static bool _isInited = false;
+static std::atomic<int> _swapchainResizes { 0 };
 static bool _d3d12Captured = false;
 
 // for showing
@@ -326,6 +329,14 @@ static void RenderImGui_DX12(IDXGISwapChain* pSwapChainPlain)
     {
         if (pSwapChainPlain->QueryInterface(IID_PPV_ARGS(&pSwapChain)) != S_OK || pSwapChain == nullptr)
             return;
+
+        // A resize is in progress: don't take back buffer references (see BeginSwapchainResize)
+        if (_swapchainResizes.load() > 0)
+        {
+            LOG_DEBUG("Swapchain resize in progress, skipping menu render");
+            pSwapChain->Release();
+            return;
+        }
 
         if (!MenuOverlayBase::IsInited())
             break;
@@ -761,3 +772,7 @@ void MenuOverlayDx::Present(IDXGISwapChain* pSwapChain, UINT SyncInterval, UINT 
 }
 
 void MenuOverlayDx::ApplyThemeStyle() { MenuOverlayBase::ApplyThemeStyle(); }
+
+void MenuOverlayDx::BeginSwapchainResize() { _swapchainResizes++; }
+
+void MenuOverlayDx::EndSwapchainResize() { _swapchainResizes--; }

@@ -661,6 +661,8 @@ HRESULT STDMETHODCALLTYPE Dx11wDx12SC::ResizeBuffers(UINT BufferCount, UINT Widt
         LOG_WARN("continuing ResizeBuffers after FG/present queue wait failure");
     }
 
+    // Keeps the menu off the FG swapchain's back buffers until both resizes are done
+    MenuOverlayDx::ScopedSwapchainResize menuResizeGuard {};
     MenuOverlayDx::CleanupRenderTarget(true, _handle);
     _ReleaseInteropBackBuffers();
 
@@ -921,6 +923,8 @@ HRESULT STDMETHODCALLTYPE Dx11wDx12SC::ResizeBuffers1(UINT BufferCount, UINT Wid
         LOG_WARN("continuing ResizeBuffers1 after FG/present queue wait failure");
     }
 
+    // Keeps the menu off the FG swapchain's back buffers until both resizes are done
+    MenuOverlayDx::ScopedSwapchainResize menuResizeGuard {};
     MenuOverlayDx::CleanupRenderTarget(true, _handle);
     _ReleaseInteropBackBuffers();
 

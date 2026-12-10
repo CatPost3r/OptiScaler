@@ -852,6 +852,11 @@ HRESULT FGHooks::hkResizeBuffers(IDXGISwapChain* This, UINT BufferCount, UINT Wi
     //        }
     //    }
 
+    // A present from the FG pacing thread can recreate the menu's back buffer references after the earlier
+    // cleanup; with any of them alive ResizeBuffers fails with DXGI_ERROR_INVALID_CALL
+    MenuOverlayDx::ScopedSwapchainResize menuResizeGuard {};
+    MenuOverlayDx::CleanupRenderTarget(false, NULL);
+
     HRESULT result;
     {
         ScopedSkipSpoofingGlobal skipSpoofingGlobal {};
@@ -1098,6 +1103,10 @@ HRESULT FGHooks::hkResizeBuffers1(IDXGISwapChain3* This, UINT BufferCount, UINT 
     //            }
     //        }
     //    }
+
+    // Same as hkResizeBuffers: no menu references to the back buffers during the resize
+    MenuOverlayDx::ScopedSwapchainResize menuResizeGuard {};
+    MenuOverlayDx::CleanupRenderTarget(false, NULL);
 
     HRESULT result;
     {
