@@ -441,6 +441,16 @@ const std::vector<GameConfig> gameConfigs = {
         .quirks = { SkipD3D11FeatureLevelElevation, AnvilPassParamsCamera },
     },
 
+    // Assassin's Creed Odyssey (DX11): the same engine generation as Origins, so it starts with the same three settings.
+    // Frame generation is fed by the Odyssey DLSS mod ("DLSS and Reflex for Assassin's Creed Odyssey", Nexus mod 466),
+    // built like Origins' mod 339. Whether its PassParams camera block matches Origins' layout is checked by GameCamera's
+    // own tests at run time (OptiScaler.log says whether the camera was found).
+    {
+        .exes = { "acodyssey.exe" },
+        .defaults = { WithUpscalerFGInput(FGDisableHUDFix = true) },
+        .quirks = { SkipD3D11FeatureLevelElevation, AnvilPassParamsCamera },
+    },
+
     // Prey 2017
     // Requires Prey Luma Remastered mod for upscalers
     {

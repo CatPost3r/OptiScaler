@@ -1,16 +1,19 @@
-# Builds the "DLSS Frame Generation for Assassin's Creed Origins" mod package from an OptiScaler build.
+# Builds the "DLSS Frame Generation for Assassin's Creed Origins" (or Odyssey) mod package from an OptiScaler build.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File mods\acorigins-framegen\package.ps1 `
-#       -BuildDir x64\Release\a -OutDir package
+#       -BuildDir x64\Release\a -OutDir package [-Game Odyssey -Version 0.1-test]
 #
-# Result: <OutDir>\ACOrigins-FrameGen\ with everything that goes into the game folder, plus a .zip of it.
+# Result: <OutDir>\ACOrigins-FrameGen\ (or ACOdyssey-FrameGen\) with everything that goes into the game folder, plus a
+# .zip of it. Both games use the same winmm.dll (OptiScaler picks each game's settings by its exe); the Odyssey package
+# takes its read me from mods\acodyssey-framegen and the game's name in the other text files.
 # Only what DLSS Frame Generation needs is included; NVIDIA's Streamline files are downloaded by the user
 # from NVIDIA's Streamline releases into OptiScaler\streamline (they are not ours to redistribute).
 
 param(
     [Parameter(Mandatory = $true)][string]$BuildDir,
     [Parameter(Mandatory = $true)][string]$OutDir,
-    [string]$Version = '0.2'
+    [string]$Version = '0.2',
+    [ValidateSet('Origins', 'Odyssey')][string]$Game = 'Origins'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,7 +24,17 @@ $BuildDir = (Resolve-Path $BuildDir).Path
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
 
-$Name = 'ACOrigins-FrameGen'
+$Name = "AC$Game-FrameGen"
+$Title = "Assassin's Creed $Game"
+$ReadmeDir = if ($Game -eq 'Odyssey') { Join-Path $Here '..\acodyssey-framegen' } else { $Here }
+
+# A text file of this folder, with the game's name in it
+function Copy-Text([string]$From, [string]$To) {
+    if (-not (Test-Path $From)) { throw "Missing: $From" }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $To) | Out-Null
+    $text = [System.IO.File]::ReadAllText($From).Replace("Assassin's Creed Origins", $Title)
+    [System.IO.File]::WriteAllText($To, $text, (New-Object System.Text.UTF8Encoding($false)))
+}
 $Pkg = Join-Path $OutDir $Name
 if (Test-Path $Pkg) { Remove-Item -Recurse -Force $Pkg }
 New-Item -ItemType Directory -Force -Path $Pkg | Out-Null
@@ -41,10 +54,10 @@ Get-ChildItem (Join-Path $BuildDir 'OptiScaler\D3D12_OptiScaler') -Filter *.dll 
 }
 
 # Where NVIDIA Streamline (sl.*.dll and nvngx_dlssg.dll) goes, and where to get it
-Copy-Required (Join-Path $Here 'streamline-readme.txt') (Join-Path $Pkg 'OptiScaler\streamline\README.txt')
+Copy-Text (Join-Path $Here 'streamline-readme.txt') (Join-Path $Pkg 'OptiScaler\streamline\README.txt')
 
 # Optional MFG Unlocker plugin goes here
-Copy-Required (Join-Path $Here 'plugins-readme.txt') (Join-Path $Pkg 'OptiScaler\plugins\README.txt')
+Copy-Text (Join-Path $Here 'plugins-readme.txt') (Join-Path $Pkg 'OptiScaler\plugins\README.txt')
 
 # OptiScaler.ini: the full documented file with the Origins settings filled in
 $preset = [ordered]@{
@@ -54,6 +67,10 @@ $preset = [ordered]@{
     'DLSSG'        = [ordered]@{ 'UseGamesReflexMarkers' = 'false' }
     'Plugins'      = [ordered]@{ 'LoadAsiPlugins' = 'true' }
     'Hotfix'       = [ordered]@{ 'CheckForUpdate' = 'false' }
+}
+# The Odyssey test build logs from the start (the first test reads OptiScaler.log: camera, depth, HDR)
+if ($Game -eq 'Odyssey') {
+    $preset['Log'] = [ordered]@{ 'LogToFile' = 'true'; 'LogLevel' = '1'; 'LogAsync' = 'false' }
 }
 
 $lines = Get-Content -Path (Join-Path $BuildDir 'OptiScaler.ini') -Encoding UTF8
@@ -76,16 +93,16 @@ foreach ($s in $preset.Keys) {
     }
 }
 $header = @(
-    "; DLSS Frame Generation for Assassin's Creed Origins $Version - OptiScaler settings.",
+    "; DLSS Frame Generation for $Title $Version - OptiScaler settings.",
     "; Changed from OptiScaler's defaults: Dx11Upscaler, FrameGen Enabled/FGInput/FGOutput/FGNvngxReplacement,",
     "; XeFG ForceBorderless, DLSSG UseGamesReflexMarkers, Plugins LoadAsiPlugins and Hotfix CheckForUpdate (off: no",
-    "; internet access, and official OptiScaler updates would remove the Origins changes). Everything else is 'auto'.",
+    "; internet access, and official OptiScaler updates would remove the $Game changes). Everything else is 'auto'.",
     ''
 )
 [System.IO.File]::WriteAllLines((Join-Path $Pkg 'OptiScaler.ini'), [string[]]($header + $lines), (New-Object System.Text.UTF8Encoding($false)))
 
 # Read me, licences and where the source is (GPL-3.0)
-Copy-Required (Join-Path $Here 'README.txt') (Join-Path $Pkg "README - DLSS Frame Generation for AC Origins.txt")
+Copy-Required (Join-Path $ReadmeDir 'README.txt') (Join-Path $Pkg "README - DLSS Frame Generation for AC $Game.txt")
 Copy-Required (Join-Path $Repo 'LICENSE') (Join-Path $Pkg 'Licenses\OptiScaler_LICENSE.txt')
 Copy-Required (Join-Path $Repo 'external\reshade\LICENSE.md') (Join-Path $Pkg 'Licenses\ReShade_LICENSE.md')
 Copy-Required (Join-Path $BuildDir 'Licenses\DirectX_LICENSE.txt') (Join-Path $Pkg 'Licenses\DirectX_LICENSE.txt')
@@ -95,9 +112,9 @@ if (-not $commit) { $commit = 'unknown' }
 $branch = (git -C $Repo rev-parse --abbrev-ref HEAD 2>$null)
 if (-not $branch -or $branch -eq 'HEAD') { $branch = $env:GITHUB_REF_NAME }
 $source = @(
-    "DLSS Frame Generation for Assassin's Creed Origins $Version",
+    "DLSS Frame Generation for $Title $Version",
     '',
-    'winmm.dll is OptiScaler (GPL-3.0) with changes for Assassin''s Creed Origins.',
+    "winmm.dll is OptiScaler (GPL-3.0) with changes for $Title.",
     'Source code: https://github.com/CatPost3r/OptiScaler',
     "Branch: $branch",
     "Commit: $commit",

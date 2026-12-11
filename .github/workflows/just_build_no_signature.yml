@@ -135,3 +135,17 @@ jobs:
         name: 'ACOrigins-FrameGen'
         path: '${{ github.workspace }}\mod-package\ACOrigins-FrameGen\'
         if-no-files-found: error
+
+    # Test package: Frame Generation for Assassin's Creed Odyssey (same winmm.dll; mods\acodyssey-framegen read me)
+    - name: Package the Assassin's Creed Odyssey frame generation test build
+      if: ${{ hashFiles('mods/acodyssey-framegen/README.txt') != '' }}
+      shell: powershell
+      run: |
+        powershell -NoProfile -ExecutionPolicy Bypass -File mods\acorigins-framegen\package.ps1 -BuildDir x64\Release\a -OutDir mod-package -Game Odyssey -Version 0.1-test
+
+    - uses: actions/upload-artifact@v7.0.0
+      if: ${{ hashFiles('mods/acodyssey-framegen/README.txt') != '' }}
+      with:
+        name: 'ACOdyssey-FrameGen'
+        path: '${{ github.workspace }}\mod-package\ACOdyssey-FrameGen\'
+        if-no-files-found: error
