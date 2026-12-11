@@ -441,14 +441,18 @@ const std::vector<GameConfig> gameConfigs = {
         .quirks = { SkipD3D11FeatureLevelElevation, AnvilPassParamsCamera },
     },
 
-    // Assassin's Creed Odyssey (DX11): the same engine generation as Origins, so it starts with the same three settings.
-    // Frame generation is fed by the Odyssey DLSS mod ("DLSS and Reflex for Assassin's Creed Odyssey", Nexus mod 466),
-    // built like Origins' mod 339. Whether its PassParams camera block matches Origins' layout is checked by GameCamera's
-    // own tests at run time (OptiScaler.log says whether the camera was found).
+    // Assassin's Creed Odyssey (DX11): the same engine generation as Origins, with the same three settings.
+    // Frame generation is fed by the Odyssey DLSS mod ("DLSS and Reflex for Assassin's Creed Odyssey", Nexus mod
+    // 466), built like Origins' mod 339. Whether its PassParams camera block matches Origins' layout is checked by
+    // GameCamera's own tests at run time (OptiScaler.log says whether the camera was found).
+    // Unlike Origins, Odyssey loads dxgi.dll after OptiScaler has started, so the DLSS mod's ReShade (dxgi.dll) was
+    // replaced by the system's (LocalDxgiFirst), and it checks the fullscreen state after asking for exclusive
+    // fullscreen, dropping to a window when it is refused (ReportFullscreenWhenBorderless).
     {
         .exes = { "acodyssey.exe" },
         .defaults = { WithUpscalerFGInput(FGDisableHUDFix = true) },
-        .quirks = { SkipD3D11FeatureLevelElevation, AnvilPassParamsCamera },
+        .quirks = { SkipD3D11FeatureLevelElevation, AnvilPassParamsCamera, LocalDxgiFirst,
+                    ReportFullscreenWhenBorderless },
     },
 
     // Prey 2017

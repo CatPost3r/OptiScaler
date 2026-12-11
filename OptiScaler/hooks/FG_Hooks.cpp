@@ -495,14 +495,21 @@ void FGHooks::HookFGSwapchain(IDXGISwapChain* pSwapChain)
         if (o_FGSCResizeBuffers1 != nullptr)
             DetourAttach(&(PVOID&) o_FGSCResizeBuffers1, hkResizeBuffers1);
 
-        if (State::Instance().activeFgOutput == FGOutput::XeFG)
+        // ReportFullscreenWhenBorderless: also with DLSSG, the game is told it is in the fullscreen it asked for
+        const bool reportFullscreen = State::Instance().activeFgOutput == FGOutput::XeFG ||
+                                      (State::Instance().gameQuirks & GameQuirk::ReportFullscreenWhenBorderless);
+
+        if (reportFullscreen)
         {
             if (o_FGSCGetFullscreenState != nullptr)
                 DetourAttach(&(PVOID&) o_FGSCGetFullscreenState, hkGetFullscreenState);
 
             if (o_FGSCGetFullscreenDesc != nullptr)
                 DetourAttach(&(PVOID&) o_FGSCGetFullscreenDesc, hkGetFullscreenDesc);
+        }
 
+        if (State::Instance().activeFgOutput == FGOutput::XeFG)
+        {
             if ((Config::Instance()->SimulateWaitableObject.value_or_default() ||
                  (State::Instance().gameEngine == GameEngineType::Unity &&
                   State::Instance().activeFgOutput == FGOutput::XeFG)) &&
@@ -660,8 +667,25 @@ HRESULT FGHooks::hkGetFullscreenState(IDXGISwapChain* This, BOOL* pFullscreen, I
     if (result == S_OK && State::Instance().SCExclusiveFullscreen &&
         Config::Instance()->FGXeFGForceBorderless.value_or_default())
     {
-        *pFullscreen = true;
+        if (pFullscreen != nullptr)
+            *pFullscreen = true;
+
+        // A game told it is in fullscreen may use the output it is on
+        if (ppTarget != nullptr && *ppTarget == nullptr)
+            This->GetContainingOutput(ppTarget);
     }
+
+    // Log the first calls and every change (a game can ask every frame)
+    static int logged = 0;
+    static int lastReported = -1;
+    const int reported = (result == S_OK && pFullscreen != nullptr) ? (*pFullscreen ? 1 : 0) : -1;
+    if (logged < 10 || reported != lastReported)
+    {
+        logged++;
+        LOG_DEBUG("GetFullscreenState: reported {}, exclusive asked {}, result {:X}", reported,
+                  State::Instance().SCExclusiveFullscreen, (UINT) result);
+    }
+    lastReported = reported;
 
     return result;
 }

@@ -1284,6 +1284,12 @@ static void printQuirks(flag_set<GameQuirk>& quirks)
     if (quirks & GameQuirk::AnvilPassParamsCamera)
         stringQuirks.push_back("Frame generation camera from the game's PassParams constant buffer");
 
+    if (quirks & GameQuirk::LocalDxgiFirst)
+        stringQuirks.push_back("Load a dxgi.dll in the game's folder (ReShade) as the game's dxgi.dll");
+
+    if (quirks & GameQuirk::ReportFullscreenWhenBorderless)
+        stringQuirks.push_back("Report fullscreen to the game while ForceBorderless keeps it borderless");
+
     state->detectedQuirks.append_range(stringQuirks);
     for (auto& stringQuirk : stringQuirks)
         spdlog::info("Quirk: {}", stringQuirk);

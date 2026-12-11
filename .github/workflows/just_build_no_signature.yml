@@ -141,7 +141,7 @@ jobs:
       if: ${{ hashFiles('mods/acodyssey-framegen/README.txt') != '' }}
       shell: powershell
       run: |
-        powershell -NoProfile -ExecutionPolicy Bypass -File mods\acorigins-framegen\package.ps1 -BuildDir x64\Release\a -OutDir mod-package -Game Odyssey -Version 0.1-test
+        powershell -NoProfile -ExecutionPolicy Bypass -File mods\acorigins-framegen\package.ps1 -BuildDir x64\Release\a -OutDir mod-package -Game Odyssey -Version 0.1-test2
 
     - uses: actions/upload-artifact@v7.0.0
       if: ${{ hashFiles('mods/acodyssey-framegen/README.txt') != '' }}

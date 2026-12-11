@@ -396,6 +396,44 @@ HMODULE LibraryLoadHooks::LoadLibraryCheckW(std::wstring libName, LPCWSTR lpLibF
         return module;
     }
 
+    // LocalDxgiFirst (Assassin's Creed Odyssey): the game asks for dxgi.dll by name after OptiScaler has started. A
+    // dxgi.dll in the game's folder that is not OptiScaler (ReShade, from the game's DLSS mod) is what the game would
+    // have loaded: load that one, by its full path, and give it to the game. A request with a path elsewhere (ReShade
+    // loading the system's dxgi.dll) is left alone.
+    if (!State::Instance().skipDxgiLoadChecks && (State::Instance().gameQuirks & GameQuirk::LocalDxgiFirst) &&
+        CheckDllNameW(&libName, &dxgiNamesW))
+    {
+        const auto exeDir = Util::ExePath().parent_path();
+        const auto localDxgi = exeDir / L"dxgi.dll";
+        const bool bareOrLocal = !path.has_parent_path() || Util::IsSubpath(path, exeDir.lexically_normal());
+
+        if (bareOrLocal && std::filesystem::exists(localDxgi))
+        {
+            HMODULE localModule = nullptr;
+            {
+                ScopedSkipDxgiLoadChecks skipDxgiLoadChecks {};
+                localModule = NtdllProxy::LoadLibraryExW_Ldr(localDxgi.wstring().c_str(), NULL, 0);
+            }
+
+            if (localModule != nullptr && localModule != dllModule)
+            {
+                static bool logged = false;
+                if (!logged)
+                {
+                    logged = true;
+                    LOG_INFO("LocalDxgiFirst: {} call, using the game folder's dxgi.dll (ReShade) at {:X}", libNameA,
+                             (size_t) localModule);
+                }
+
+                DxgiProxy::Init(localModule);
+                DxgiHooks::Hook();
+                return localModule;
+            }
+
+            LOG_WARN("LocalDxgiFirst: the game folder's dxgi.dll could not be loaded, using the system's");
+        }
+    }
+
     if (!State::Instance().skipDxgiLoadChecks && CheckDllNameW(&libName, &dxgiNamesW))
     {
         auto module = NtdllProxy::LoadLibraryExW_Ldr(libName.c_str(), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
