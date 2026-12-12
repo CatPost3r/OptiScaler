@@ -501,7 +501,18 @@ HRESULT STDMETHODCALLTYPE Dx11wDx12SC::Present(UINT SyncInterval, UINT Flags)
     bool realPresented = false;
     _capturedFromReShade = false;
 
-    if (_real != nullptr && !State::Instance().isRunningOnLinux &&
+    // LocalDxgiFirst (Assassin's Creed Odyssey): ReShade is the game's dxgi.dll, so it wraps this game-facing
+    // swapchain and has already drawn its effects and overlay into the back buffer before this Present. The
+    // hidden swapchain has no ReShade on it, so the capture would only miss; the original copy order is right.
+    const bool reshadeWrapsGameSwapchain = static_cast<bool>(State::Instance().gameQuirks & GameQuirk::LocalDxgiFirst);
+    if (reshadeWrapsGameSwapchain && !_reshadeOrderLogged)
+    {
+        _reshadeOrderLogged = true;
+        LOG_INFO("LocalDxgiFirst: ReShade wraps the game's swapchain, its effects are in the back buffer; "
+                 "ReShade capture not used");
+    }
+
+    if (_real != nullptr && !State::Instance().isRunningOnLinux && !reshadeWrapsGameSwapchain &&
         Config::Instance()->Dx11wDx12CaptureAfterReShade.value_or_default() &&
         (_reshadeCaptureHits > 0 || _reshadeCaptureMisses < 120) && ReShadeCapture::EnsureRegistered())
     {

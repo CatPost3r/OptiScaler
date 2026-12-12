@@ -7,6 +7,11 @@ name: Build (No Signing)
 
 on:
   workflow_dispatch:
+    inputs:
+      odyssey_version:
+        description: "Version of the Assassin's Creed Odyssey frame generation package (a version with 'test' turns logging on)"
+        required: false
+        default: '1.0.0'
 #  push:
 #    branches: [ "master" ]
 #  pull_request:
@@ -136,12 +141,14 @@ jobs:
         path: '${{ github.workspace }}\mod-package\ACOrigins-FrameGen\'
         if-no-files-found: error
 
-    # Test package: Frame Generation for Assassin's Creed Odyssey (same winmm.dll; mods\acodyssey-framegen read me)
-    - name: Package the Assassin's Creed Odyssey frame generation test build
+    # Mod package: Frame Generation for Assassin's Creed Odyssey (same winmm.dll; mods\acodyssey-framegen read me)
+    - name: Package the Assassin's Creed Odyssey frame generation mod
       if: ${{ hashFiles('mods/acodyssey-framegen/README.txt') != '' }}
       shell: powershell
+      env:
+        ODYSSEY_VERSION: ${{ inputs.odyssey_version || '1.0.0' }}
       run: |
-        powershell -NoProfile -ExecutionPolicy Bypass -File mods\acorigins-framegen\package.ps1 -BuildDir x64\Release\a -OutDir mod-package -Game Odyssey -Version 0.1-test2
+        powershell -NoProfile -ExecutionPolicy Bypass -File mods\acorigins-framegen\package.ps1 -BuildDir x64\Release\a -OutDir mod-package -Game Odyssey -Version $env:ODYSSEY_VERSION
 
     - uses: actions/upload-artifact@v7.0.0
       if: ${{ hashFiles('mods/acodyssey-framegen/README.txt') != '' }}

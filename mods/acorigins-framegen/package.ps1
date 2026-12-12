@@ -12,7 +12,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$BuildDir,
     [Parameter(Mandatory = $true)][string]$OutDir,
-    [string]$Version = '0.2',
+    [ValidatePattern('^[0-9A-Za-z.-]+$')][string]$Version = '0.2',
     [ValidateSet('Origins', 'Odyssey')][string]$Game = 'Origins'
 )
 
@@ -68,8 +68,8 @@ $preset = [ordered]@{
     'Plugins'      = [ordered]@{ 'LoadAsiPlugins' = 'true' }
     'Hotfix'       = [ordered]@{ 'CheckForUpdate' = 'false' }
 }
-# The Odyssey test build logs from the start (the first test reads OptiScaler.log: camera, depth, HDR)
-if ($Game -eq 'Odyssey') {
+# Test builds log from the start (the test reads OptiScaler.log); releases keep OptiScaler's default (no log)
+if ($Version -match 'test') {
     $preset['Log'] = [ordered]@{ 'LogToFile' = 'true'; 'LogLevel' = '1'; 'LogAsync' = 'false' }
 }
 

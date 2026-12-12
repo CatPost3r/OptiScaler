@@ -1,19 +1,28 @@
-DLSS Frame Generation for Assassin's Creed Odyssey (TEST BUILD)
-================================================================
+DLSS Frame Generation for Assassin's Creed Odyssey
+===================================================
 
-A first test build, not a release. It is the Origins frame generation mod (a build of OptiScaler) with
-Assassin's Creed Odyssey added: the same three Origins settings are switched on for ACOdyssey.exe, and
-nothing else is changed. Whether Odyssey's camera data matches Origins' is what this test finds out:
-OptiScaler.log says whether the camera was found.
+Adds NVIDIA DLSS Frame Generation to Assassin's Creed Odyssey (DirectX 11). It is a build of OptiScaler with
+changes for this game, the same build as "DLSS Frame Generation for Assassin's Creed Origins":
 
-Frame generation takes its input from DLSS upscaling, so the Odyssey DLSS mod below is required.
+  * ReShade's effects and its menu stay visible and usable with frame generation on. The DLSS mod's
+    ReShade (dxgi.dll) loads as it is: nothing needs renaming.
+  * HDR works: the game's HDR picture is converted to HDR10, which DLSS Frame Generation needs.
+  * Fullscreen works: choose Fullscreen in the game's options. The mod keeps the game in borderless
+    fullscreen behind its back, so HDR and frame generation work together and the game does not drop to a
+    window.
+  * Frame generation gets the game's real camera (field of view, movement, camera cuts) instead of guesses,
+    and the scene's depth in the form it needs. That keeps the area around your character clean when the
+    camera turns fast.
+
+Frame generation takes its input from DLSS upscaling, so the DLSS mod below is required.
 
 
 WHAT YOU NEED
 -------------
 
   * An NVIDIA RTX 40 or RTX 50 graphics card and a current driver.
-  * Windows "Hardware-accelerated GPU scheduling" turned on.
+  * Windows "Hardware-accelerated GPU scheduling" turned on (Settings > System > Display > Graphics >
+    Default graphics settings). DLSS Frame Generation does not run without it.
   * "DLSS and Reflex for Assassin's Creed Odyssey" (Nexus Mods, Odyssey mod 466), installed and working.
     It brings ReShade (dxgi.dll) with it.
 
@@ -28,21 +37,27 @@ INSTALLING
          OptiScaler.ini
          OptiScaler\  (folder)
 
-  3. Copy the .dll files of the OptiScaler\streamline folder from your Origins install (or from
-     streamline-sdk-v2.14.16.zip, bin\x64) into OptiScaler\streamline here. For 3x/4x on RTX 40, also
-     copy OptiScaler\plugins\MFGUnlocker.asi from your Origins install.
-  4. For this test, OptiScaler.ini already has logging on ([Log] LogToFile=true).
+  3. Add NVIDIA's Streamline files, which include DLSS Frame Generation (nvngx_dlssg.dll). They are
+     NVIDIA's, so they are not in this archive:
+       a. Download streamline-sdk-v2.14.16.zip (about 276 MB), the version this mod was tested with:
+          https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16
+       b. In that zip, open bin\x64 and copy the .dll files in it (not its subfolders) into
+          OptiScaler\streamline.
+     (Already have the Origins frame generation mod? Copy its OptiScaler\streamline folder instead.)
+  4. In the game's options choose Fullscreen.
   5. Start the game. Frame generation is on as soon as DLSS is running.
+
+Optional mods that work alongside: RenoDX, Odyssey GFX, and the MFG Unlocker plugin for 3x/4x on RTX 40
+cards (see OptiScaler\plugins\README.txt).
+
 
 USING IT
 --------
 
   * The OptiScaler menu opens with INSERT. The "Frame Gen" slider in the Frame Generation section turns
-    frame generation off or sets the multiplier. The ReShade menu stays on HOME.
-  * The game only offers HDR in exclusive fullscreen. This mod turns exclusive fullscreen into borderless
-    fullscreen behind the game's back, so HDR and frame generation work together: choose fullscreen in the
-    game's options.
-  * HDR: turn on HDR in Windows, then in the game's options as usual.
+    frame generation off or sets the multiplier. The ReShade menu stays on HOME. Settings changed in the
+    OptiScaler menu are saved: if you turn frame generation off there, it stays off at the next start.
+  * HDR: turn on HDR in Windows, then in the game's options as usual (the game offers it in Fullscreen).
   * Turn off NVIDIA Smooth Motion for this game. It is the driver's own frame generation and does not
     combine with DLSS Frame Generation.
   * Frame generation adds a little input latency and works best from about 50-60 fps before frame
